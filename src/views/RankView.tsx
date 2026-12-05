@@ -48,7 +48,7 @@ export function RankView() {
       {tab === 'fame' && (
         <>
           <Panel stitched className="flex items-center gap-3">
-            <img src="/assets/avatar.png" alt="" className="h-[60px] w-[52px] object-contain" style={{ imageRendering: 'pixelated' }} />
+            <img src={`${import.meta.env.BASE_URL}assets/avatar.png`} alt="" className="h-[60px] w-[52px] object-contain" style={{ imageRendering: 'pixelated' }} />
             <div className="flex-1">
               <div className="serif text-[18px]">{save.stats.name}</div>
               <div className="mono text-ink-2 text-[11px]">LV {levelForExp(save.stats.exp)} · {tierDef(tier).name.toUpperCase()} · {tierDef(tier).cefr}</div>

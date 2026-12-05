@@ -43,7 +43,7 @@ export function StatusView() {
           <CloseButton onClick={() => goBack('home')} />
         </div>
         <Panel stitched className="flex items-center gap-4">
-          <img src="/assets/avatar.png" alt="" className="h-[96px] w-[82px] object-contain" style={{ imageRendering: 'pixelated' }} />
+          <img src={`${import.meta.env.BASE_URL}assets/avatar.png`} alt="" className="h-[96px] w-[82px] object-contain" style={{ imageRendering: 'pixelated' }} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex flex-wrap gap-1"><Chip gold>LV {lp.level}</Chip><Chip gold>TIER {tier} · {td.name.toUpperCase()}</Chip><Chip color="var(--color-reading)">{td.cefr}</Chip></div>
             <div className="mono text-gold text-[13px]">EXP {stats.exp.toLocaleString('id-ID')} / {lp.to.toLocaleString('id-ID')}</div>

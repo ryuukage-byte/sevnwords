@@ -15,6 +15,12 @@ npm test         # vitest
 npm run build    # build produksi ke dist/
 ```
 
+## Deploy
+
+Setiap push ke `main` dibangun dan dipublikasikan ke GitHub Pages oleh
+`.github/workflows/deploy-pages.yml` (base path `/<nama-repo>/` lewat `BASE_PATH`).
+Sekali saja: aktifkan di **Settings → Pages → Source: GitHub Actions**.
+
 ## Struktur
 
 - `src/data/content/` — konten (vocab, word parts, grammar, sounds, soal). Semua berstatus `machine`
