@@ -4,7 +4,7 @@ import type { Exercise, McqExercise, SpellingExercise } from '../../engine/exerc
 import { gradeSpelling, type SpellingResult } from '../../engine/spelling/grade';
 import { AudioButton, Ipa, MarkedText, Panel } from '../ui/common';
 import { useGame } from '../../state/GameContext';
-import { sfx, speak } from '../../utils/audio';
+import { speak } from '../../utils/audio';
 import { QuestionInsight } from './QuestionInsight';
 import { QUESTIONS_BY_ID } from '../../data/content';
 import { bumpQuest } from '../../engine/actions';
@@ -22,7 +22,7 @@ export function ExerciseCard({ ex, onDone, autoPlay = true }: { ex: Exercise; on
 }
 
 function McqCard({ ex, onDone, autoPlay }: { ex: McqExercise; onDone: (m: AnswerMeta) => void; autoPlay: boolean }) {
-  const { save, update } = useGame();
+  const { save, update, fx } = useGame();
   const [picked, setPicked] = useState<number | null>(null);
   const [insight, setInsight] = useState(false);
   const answered = picked !== null;
@@ -36,7 +36,7 @@ function McqCard({ ex, onDone, autoPlay }: { ex: McqExercise; onDone: (m: Answer
   const choose = (i: number) => {
     if (answered) return;
     setPicked(i);
-    if (save.settings.sfx) sfx(i === ex.answer ? 'ok' : 'bad');
+    fx(i === ex.answer ? 'correct' : 'wrong', i === ex.answer ? 'success' : 'error');
   };
 
   // keyboard 1-4
@@ -82,7 +82,7 @@ function McqCard({ ex, onDone, autoPlay }: { ex: McqExercise; onDone: (m: Answer
         })}
       </div>
       {answered && (
-        <Panel className={correct ? '' : ''}>
+        <Panel className="rise">
           <div className={`serif text-[16px] ${correct ? 'text-success' : 'text-danger'}`}>{correct ? 'Benar' : 'Belum tepat'}</div>
           {ex.explanation && <div className="text-ink-2 mt-1 text-[14px]">{ex.explanation}</div>}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -103,7 +103,7 @@ function McqCard({ ex, onDone, autoPlay }: { ex: McqExercise; onDone: (m: Answer
 }
 
 function SpellingCard({ ex, onDone, autoPlay }: { ex: SpellingExercise; onDone: (m: AnswerMeta) => void; autoPlay: boolean }) {
-  const { save, update } = useGame();
+  const { save, update, fx } = useGame();
   const [value, setValue] = useState('');
   const [hints, setHints] = useState(0);
   const [result, setResult] = useState<SpellingResult | null>(null);
@@ -121,7 +121,7 @@ function SpellingCard({ ex, onDone, autoPlay }: { ex: SpellingExercise; onDone: 
     const r = gradeSpelling(value, ex.target, ex.accepted);
     setResult(r);
     update((s) => bumpQuest(s, 'spelling'));
-    if (save.settings.sfx) sfx(r.correct ? 'ok' : 'bad');
+    fx(r.correct ? 'correct' : 'wrong', r.correct ? 'success' : 'error');
   };
 
   const perf = () => {
@@ -170,7 +170,7 @@ function SpellingCard({ ex, onDone, autoPlay }: { ex: SpellingExercise; onDone: 
         )}
       </div>
       {result && (
-        <Panel>
+        <Panel className={result.correct ? 'rise' : 'shake'}>
           <div className={`serif text-[16px] ${result.correct ? 'text-success' : 'text-danger'}`}>
             {result.correct ? (result.variantAccepted ? 'Benar (varian ejaan UK/US diterima)' : 'Benar') : result.nearMiss ? 'Hampir! Satu huruf meleset' : 'Belum tepat'}
           </div>

@@ -387,7 +387,12 @@ mark.target {
   height: 100%;
   border-radius: 99px;
   background: var(--brass);
-  transition: width 0.4s ease;
+  transition: width 0.7s var(--ease-spring);
+}
+@starting-style {
+  .bar > span {
+    width: 0;
+  }
 }
 .field {
   display: flex;
@@ -500,36 +505,218 @@ mark.target {
   scrollbar-color: var(--rule) transparent;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
+
+
+/* ==========================================================================
+   MOTION — diadaptasi dari SevnQuest (durasi & easing sama), tema Linen & Letterpress.
+   ATURAN: animasi boleh memakai transform SEMENTARA lalu kembali ke `none`. Jangan memberi
+   transform / will-change / filter / perspective / contain yang menetap pada pembungkus
+   tata letak (lihat docs/architecture/UI_POSITIONING_STANDARD.md).
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes toast-in {
+/* Perpindahan tab / halaman: cepat, nyaris tak terasa, tetapi halus. */
+@keyframes tab-enter {
   from {
-    opacity: 0;
-    translate: 0 8px;
+    opacity: 0.6;
+    translate: 0 6px;
   }
   to {
     opacity: 1;
     translate: 0 0;
   }
 }
-.toast {
-  animation: toast-in 0.2s ease-out;
+.tab-enter {
+  animation: tab-enter 0.22s var(--ease-out);
 }
-@keyframes flip-in {
+/* Kartu-kartu halaman muncul bertahap (cascade). */
+@keyframes rise {
   from {
-    opacity: 0.2;
-    rotate: y 80deg;
+    opacity: 0;
+    translate: 0 10px;
   }
   to {
     opacity: 1;
-    rotate: y 0deg;
+    translate: 0 0;
   }
 }
-.flip {
-  animation: flip-in 0.25s ease-out;
+.tab-enter > * {
+  animation: rise 0.42s var(--ease-out) both;
+}
+.tab-enter > :nth-child(2) { animation-delay: 0.04s; }
+.tab-enter > :nth-child(3) { animation-delay: 0.08s; }
+.tab-enter > :nth-child(4) { animation-delay: 0.12s; }
+.tab-enter > :nth-child(5) { animation-delay: 0.16s; }
+.tab-enter > :nth-child(6) { animation-delay: 0.2s; }
+.tab-enter > :nth-child(n + 7) { animation-delay: 0.24s; }
+.rise {
+  animation: rise 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Umpan balik tekan: seperti menekan sampul buku. */
+.btn {
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s ease, filter 0.15s ease, opacity 0.15s;
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: 0 1px 0 var(--color-leather-shadow), 1px 1px 4px var(--neu-d);
+}
+.option {
+  transition: transform 0.12s var(--ease-out), border-color 0.15s ease, background-color 0.2s ease, box-shadow 0.15s ease;
+}
+.option:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: 1px 1px 4px var(--neu-d);
+}
+button.panel,
+a.panel {
+  transition: transform 0.15s var(--ease-out), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+button.panel:active,
+a.panel:active {
+  transform: translateY(1px) scale(0.99);
+}
+.seg > button {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s var(--ease-out);
+}
+.seg > button:active {
+  transform: scale(0.97);
+}
+.ib {
+  transition: transform 0.12s var(--ease-out);
+}
+button:active > .ib,
+button.ib:active {
+  transform: scale(0.94);
+}
+
+/* Jawaban benar: "cap" kecil; salah: geleng pelan. */
+@keyframes answer-pop {
+  0% { scale: 1; }
+  40% { scale: 1.025; }
+  100% { scale: 1; }
+}
+@keyframes answer-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -6px 0; }
+  40% { translate: 5px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 2px 0; }
+}
+.option.right {
+  animation: answer-pop 0.38s var(--ease-spring);
+}
+.option.wrong,
+.shake {
+  animation: answer-shake 0.38s ease;
+}
+
+/* Segel lilin dicap: jatuh besar, menekan, lalu diam. */
+@keyframes seal-stamp {
+  0% {
+    opacity: 0;
+    scale: 2.1;
+    rotate: -14deg;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.92;
+    rotate: 2deg;
+  }
+  75% {
+    scale: 1.04;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+.seal-stamp {
+  animation: seal-stamp 0.62s var(--ease-out) both;
+}
+/* Gelombang tinta di bawah segel saat dicap. */
+@keyframes ink-ring {
+  from {
+    opacity: 0.55;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+.ink-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  animation: ink-ring 0.9s var(--ease-out) 0.3s both;
+  pointer-events: none;
+}
+
+/* Kombo: angka meletup. */
+@keyframes combo-pop {
+  0% { scale: 0.6; opacity: 0; }
+  60% { scale: 1.15; opacity: 1; }
+  100% { scale: 1; }
+}
+.combo-pop {
+  display: inline-block;
+  animation: combo-pop 0.35s var(--ease-spring);
+}
+
+/* Titik progres sesi berubah warna dengan halus. */
+.progress-dot {
+  transition: background-color 0.3s ease, flex-grow 0.3s var(--ease-out);
+}
+
+/* ── Flashcard: membalik halaman 3D (diadaptasi dari SevnQuest) ── */
+.flip-stage {
+  perspective: 1200px;
+}
+.flip-card {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-spring);
+}
+.flip-card.flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-face.back {
+  transform: rotateY(180deg);
+}
+
+/* ── Layar pembuka (sebelum JS siap) ── */
+@keyframes boot-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.boot-bar {
+  animation: boot-slide 1.2s ease-in-out infinite;
+}
+
+/* Hormati preferensi pengguna: kurangi gerak (diadaptasi dari SevnQuest — keadaan akhir tetap tercapai). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -191,7 +191,7 @@ function DeckRun({ ids, mode, name, onClose }: { ids: string[]; mode: 'flash' | 
 }
 
 function Flashcards({ ids, name, onClose, onDone }: { ids: string[]; name: string; onClose: () => void; onDone: () => void }) {
-  const { save } = useGame();
+  const { save, fx } = useGame();
   const [i, setI] = useState(0);
   const [back, setBack] = useState(false);
   const [reverse, setReverse] = useState(false);
@@ -199,33 +199,42 @@ function Flashcards({ ids, name, onClose, onDone }: { ids: string[]; name: strin
   const v = VOCAB_BY_ID[id];
   const g = GRAMMAR_BY_ID[id];
   const front = reverse ? meaningOf(id) : v ? displayWord(v, save.settings.accent) : labelOf(id);
+  const flip = () => { setBack((b) => !b); fx('page', 'tap'); };
+  const go = (n: number) => { setI(n); setBack(false); fx('page'); };
   return (
     <ViewportPortal onClose={onClose} label="Flashcard">
       <div className="mx-auto flex min-h-full max-w-[560px] flex-col gap-4 p-4 pb-10">
         <div className="flex items-center gap-3"><div className="flex-1"><div className="crumb">Flashcard · {name}</div><div className="serif text-[18px]">{i + 1} / {ids.length}</div></div><CloseButton onClick={onClose} /></div>
         <Seg value={reverse ? 'id' : 'en'} onChange={(v) => { setReverse(v === 'id'); setBack(false); }} options={[{ value: 'en', label: 'Inggris → Indonesia' }, { value: 'id', label: 'Indonesia → Inggris' }]} />
-        <button type="button" className="panel panel-stitched flip flex min-h-[300px] flex-col items-center justify-center gap-3 text-center" key={`${i}-${back}`} onClick={() => setBack((b) => !b)} aria-label="Balik kartu">
-          <div className="skeuo-grain" />
-          {!back ? (
-            <>
+        <div className="flip-stage rise" key={`${i}-${reverse}`}>
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={back ? 'Kartu sisi belakang, ketuk untuk membalik' : 'Kartu sisi depan, ketuk untuk membalik'}
+            className={`flip-card cursor-pointer ${back ? 'flipped' : ''}`}
+            onClick={flip}
+            onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }}
+          >
+            <div className="flip-face panel panel-stitched flex min-h-[300px] flex-col items-center justify-center gap-3 text-center" aria-hidden={back}>
+              <div className="skeuo-grain" />
               <div className={`${reverse ? 'font-bold' : 'serif'} text-[34px]`}>{front}</div>
-              {!reverse && v && <AudioButton text={front} size={48} />}
+              {!reverse && v && <span onClick={(e) => e.stopPropagation()}><AudioButton text={front} size={48} /></span>}
               <div className="text-ink-3 text-[12px]">Ketuk untuk membalik</div>
-            </>
-          ) : (
-            <>
+            </div>
+            <div className="flip-face back panel panel-stitched flex min-h-[300px] flex-col items-center justify-center gap-3 text-center" aria-hidden={!back}>
+              <div className="skeuo-grain" />
               <div className="serif text-[28px]">{v ? displayWord(v, save.settings.accent) : labelOf(id)}</div>
               {v && <Ipa ipa={save.settings.accent === 'uk' ? v.ipa.uk : v.ipa.us} />}
               <div className="text-[18px] font-bold">{meaningOf(id)}</div>
               {v?.examples[0] && <div className="px-4 text-[14px]"><MarkedText text={v.examples[0].en} /><Translation text={v.examples[0].id} /></div>}
               {g && <div className="mono text-[13px]">{g.formula}</div>}
-            </>
-          )}
-        </button>
+            </div>
+          </div>
+        </div>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-ghost flex-1" disabled={i === 0} onClick={() => { setI(i - 1); setBack(false); }}>Sebelumnya</button>
+          <button type="button" className="btn btn-ghost flex-1" disabled={i === 0} onClick={() => go(i - 1)}>Sebelumnya</button>
           {i + 1 < ids.length ? (
-            <button type="button" className="btn flex-1" onClick={() => { setI(i + 1); setBack(false); }}>Berikutnya</button>
+            <button type="button" className="btn flex-1" onClick={() => go(i + 1)}>Berikutnya</button>
           ) : (
             <button type="button" className="btn btn-gold flex-1" onClick={onDone}><RotateCcw size={15} /> Cek pemahaman</button>
           )}

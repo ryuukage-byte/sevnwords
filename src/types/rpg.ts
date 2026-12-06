@@ -30,6 +30,8 @@ export interface Settings {
   theme: 'dark' | 'light';
   ttsRate: number;
   sfx: boolean;
+  /** Getar halus saat menjawab / naik level (Android). */
+  haptics: boolean;
 }
 
 export interface LedgerEntry {

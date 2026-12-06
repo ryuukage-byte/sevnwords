@@ -38,6 +38,24 @@ Dokumen lengkap: `docs/architecture/UI_POSITIONING_STANDARD.md`.
 - **Tanpa motif Jepang**. Motif: perpustakaan, buku, pena bulu, segel lilin.
 - Warna gold/brass **hanya** untuk hadiah (EXP, koin, milestone).
 
+## ATURAN — MOTION & UMPAN BALIK (diadaptasi dari SevnQuest)
+
+- Library gerak: `motion` (`motion/react`), dibungkus `MotionConfig reducedMotion="user"` di `App.tsx`.
+  CSS menghormati `prefers-reduced-motion` (blok di akhir `src/index.css`).
+- Token: `--ease-out` (masuk/keluar), `--ease-spring` (pegas: bar, flip). Animasi transform hanya
+  **sementara** (keyframes/motion yang berakhir di `none`); jangan pernah menetap di pembungkus tata letak.
+- Kelas siap pakai: `tab-enter` (otomatis di `<Page>`, kartu muncul bertahap), `rise` (+ `--i` untuk jeda),
+  `seal-stamp` + `ink-ring` (segel lilin dicap), `combo-pop`, `shake`, `flip-stage`/`flip-card`/`flip-face`.
+- Bunyi & getar **hanya** lewat `fx(sound, buzz)` dari `useGame()` (mengikuti setelan `sfx`/`haptics`).
+  Jenis bunyi: `click`, `correct`, `wrong`, `coin`, `levelup`, `page`, `start` (`src/utils/audio.ts`).
+- Perayaan: `celebrate({ kind: 'level' | 'tier', … })` → `CeremonyHost`. Sesi latihan (`Session`) menahan
+  upacara sampai ditutup (`holdCelebrations`). Konfeti hanya lewat `celebrateConfetti` (persegi/bulat,
+  palet token) — bentuk bintang dilarang (dijaga `noSparkle.test.ts`).
+- Angka hadiah memakai `<CountUp>`; "+N EXP" melayang otomatis dari `award()`.
+- Modul non-Home dimuat lewat `lazyWithRetry` dan dibungkus `ErrorBoundary` per modul.
+- Overlay yang dibuka lewat state (bukan rute) otomatis menangkap tombol Kembali (`useBackButton`);
+  overlay rute dibungkus `RoutedOverlay` di `App.tsx`.
+
 ## ATURAN KONTEN BAHASA INGGRIS
 
 - **Jangan mengarang materi.** Arti, IPA, contoh, dan pembahasan berasal dari data `src/data/content/`.

@@ -11,12 +11,11 @@ import { navigate } from '../state/router';
 import { DAILY_NEW_QUOTA } from './LearnView';
 import { isMastered } from '../engine/recall/srs';
 import { countDue } from '../engine/recall/queue';
-import { sfx } from '../utils/audio';
 
 const TARGETS: Cefr[] = ['A1', 'A2', 'B1'];
 
 export function QuestsView() {
-  const { save, update, award, toast } = useGame();
+  const { save, update, award, toast, fx } = useGame();
   const [tab, setTab] = useState<'daily' | 'weekly'>('daily');
   const today = nextNewItems(save, DAILY_NEW_QUOTA);
   const due = countDue(save, Date.now());
@@ -37,7 +36,7 @@ export function QuestsView() {
   const claim = (q: QuestDef, weekly: boolean) => {
     const got = award(weekly ? 'weekly_claim' : 'quest_claim', `${q.id}:${weekly ? save.quests.week : save.quests.day}`, q.exp);
     update((s) => ({ ...s, quests: weekly ? { ...s.quests, weeklyClaimed: [...s.quests.weeklyClaimed, q.id] } : { ...s.quests, claimed: [...s.quests.claimed, q.id] } }));
-    if (save.settings.sfx) sfx('reward');
+    fx('coin', 'success');
     toast(`Misi selesai: +${got} EXP`, 'reward');
   };
 

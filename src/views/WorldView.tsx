@@ -11,7 +11,7 @@ import { gradeSpelling } from '../engine/spelling/grade';
 import { irregularVerbList } from '../engine/morphology/englishInflection';
 import { bumpQuest, recordAnswer } from '../engine/actions';
 import { pick, sample, shuffle } from '../utils/random';
-import { sfx, speak } from '../utils/audio';
+import { speak } from '../utils/audio';
 import { buildFloor, isFloorUnlocked, nextOpenFloor, TOWER_FLOORS } from '../engine/tower/tower';
 import { Session } from '../components/learning/Session';
 import { buildSteps } from '../engine/steps';
@@ -93,7 +93,7 @@ interface Round { key: string; render: (answer: (ok: boolean, itemId?: string) =
 
 function ArcadeGame({ mode, onClose }: { mode: ModeId; onClose: () => void }) {
   const def = ARCADE_MODES.find((m) => m.id === mode)!;
-  const { save, update, award, toast } = useGame();
+  const { save, update, award, toast, fx } = useGame();
   const accent = save.settings.accent;
   const [state, setState] = useState<'ready' | 'play' | 'over'>('ready');
   const [score, setScore] = useState(0);
@@ -129,7 +129,7 @@ function ArcadeGame({ mode, onClose }: { mode: ModeId; onClose: () => void }) {
   };
 
   const answer = (ok: boolean, itemId?: string) => {
-    if (save.settings.sfx) sfx(ok ? 'ok' : 'bad');
+    fx(ok ? 'correct' : 'wrong', ok ? 'success' : 'error');
     setFlash(ok ? 'ok' : 'bad');
     setTimeout(() => setFlash(null), 250);
     if (itemId) update((s) => recordAnswer(s, itemId, ok));

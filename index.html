@@ -11,9 +11,40 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet" />
+    <script>
+      // Terapkan tema tersimpan sebelum render pertama (tanpa kedip tema). Key = STORAGE_KEY_SAVE.
+      try {
+        var sv = JSON.parse(localStorage.getItem('seq_save_v1') || 'null');
+        if (sv && sv.settings && sv.settings.theme === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('theme-light');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ece3cf');
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      /* Layar pembuka: tampil seketika sebelum JS siap, diganti React saat mount. */
+      #boot { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #15130f; color: #f1eadc; font-family: Georgia, serif; }
+      .theme-light #boot { background: #ece3cf; color: #2b2219; }
+      #boot .mark { width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(226, 184, 92, 0.45); color: #e2b85c; font-size: 30px; font-style: italic; }
+      .theme-light #boot .mark { color: #6e4f0c; border-color: rgba(110, 79, 12, 0.4); }
+      #boot .track { width: 160px; height: 6px; border-radius: 99px; overflow: hidden; background: rgba(127, 127, 127, 0.18); }
+      #boot .fill { width: 33%; height: 100%; border-radius: 99px; background: #e2b85c; animation: boot 1.2s ease-in-out infinite; }
+      .theme-light #boot .fill { background: #6e4f0c; }
+      #boot small { font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
+      @keyframes boot { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+      @media (prefers-reduced-motion: reduce) { #boot .fill { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot" role="status" aria-live="polite">
+        <div class="mark">sw</div>
+        <div style="font-size: 20px; letter-spacing: 0.06em">sevnwords</div>
+        <div class="track"><div class="fill"></div></div>
+        <small>Membuka perpustakaan…</small>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
