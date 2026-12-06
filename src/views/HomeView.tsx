@@ -41,7 +41,7 @@ export function HomeView() {
     <Page>
       <Panel stitched as="button" onClick={() => navigate('status')} className="flex min-h-[180px] w-full items-center gap-[14px]" ariaLabel="Buka Lembar Status">
         <div className="flex w-[40%] justify-center">
-          <img src="/assets/avatar.png" alt={`Avatar ${td.name}`} className="h-[154px] w-[132px] object-contain" style={{ imageRendering: 'pixelated' }} />
+          <img src={`${import.meta.env.BASE_URL}assets/avatar.png`} alt={`Avatar ${td.name}`} className="h-[154px] w-[132px] object-contain" style={{ imageRendering: 'pixelated' }} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="serif m-0 truncate text-[22px]">{stats.name}</h1>
