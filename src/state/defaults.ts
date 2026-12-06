@@ -21,7 +21,7 @@ export function defaultSave(now: number = Date.now()): SaveData {
       studyStats: { spelling: 0, grammar: 0, vocab: 0, wordParts: 0, sounds: 0, quiz: 0, arcade: 0, tower: 0 },
       bedahSoalCount: 0,
     },
-    settings: { accent: 'us', showIpa: true, showTranslation: true, theme: 'dark', ttsRate: 0.9, sfx: true },
+    settings: { accent: 'us', showIpa: true, showTranslation: true, theme: 'dark', ttsRate: 0.9, sfx: true, haptics: true },
     mastery: {},
     ledger: [],
     decks: [],

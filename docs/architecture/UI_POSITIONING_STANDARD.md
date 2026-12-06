@@ -20,8 +20,16 @@
 | Header lengket                | 30   |
 | Navigasi bawah                | 40   |
 | Overlay layar penuh (default) | 60   |
+| Upacara naik level / Ascend   | 85   |
 | Dialog / bottom sheet         | 80   |
-| Toast                         | 90   |
+| Toast, "+EXP" melayang        | 90   |
+| Kanvas konfeti                | 120  |
+
+## Animasi overlay
+
+`ViewportPortal`/`ViewportDialog` memakai `motion` untuk masuk/keluar. Transform hanya selama animasi
+(berakhir di `none`), jadi tidak menciptakan containing block yang menetap. Overlay rute dibungkus
+`AnimatePresence` di `App.tsx` agar animasi keluar sempat diputar.
 
 ## Tata letak
 

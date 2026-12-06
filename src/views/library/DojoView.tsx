@@ -9,7 +9,6 @@ import { lemmatize } from '../../engine/morphology/lemmatize';
 import { gradeSpelling } from '../../engine/spelling/grade';
 import { bumpQuest } from '../../engine/actions';
 import { pick } from '../../utils/random';
-import { sfx } from '../../utils/audio';
 
 const COMMON = ['be', 'have', 'do', 'go', 'get', 'make', 'say', 'see', 'come', 'take', 'know', 'think', 'give', 'find', 'tell', 'become', 'leave', 'feel', 'bring', 'begin', 'keep', 'hold', 'write', 'stand', 'hear', 'let', 'mean', 'set', 'meet', 'run', 'pay', 'sit', 'speak', 'lie', 'lead', 'read', 'grow', 'lose', 'fall', 'send', 'build', 'understand', 'draw', 'break', 'spend', 'cut', 'rise', 'drive', 'buy', 'wear', 'choose', 'eat', 'teach', 'catch', 'fly', 'forget', 'sing', 'swim', 'drink', 'sleep', 'win', 'throw', 'steal', 'hide', 'ride', 'lend'];
 
@@ -28,7 +27,7 @@ export function DojoView() {
 }
 
 function DojoDrill() {
-  const { save, update, award } = useGame();
+  const { update, award, fx } = useGame();
   const verbs = useMemo(() => irregularVerbList().filter((v) => COMMON.includes(v.v1)), []);
   const [cur, setCur] = useState(() => pick(verbs));
   const [v2, setV2] = useState('');
@@ -43,7 +42,7 @@ function DojoDrill() {
     setRes({ ok2, ok3 });
     setScore((s) => ({ right: s.right + (ok2 && ok3 ? 1 : 0), total: s.total + 1 }));
     update((s) => bumpQuest(s, 'spelling'));
-    if (save.settings.sfx) sfx(ok2 && ok3 ? 'ok' : 'bad');
+    fx(ok2 && ok3 ? 'correct' : 'wrong', ok2 && ok3 ? 'success' : 'error');
     if (ok2 && ok3) award('verb_forms_dojo', `${cur.v1}|v2v3`, 12);
   };
   const next = () => { setCur(pick(verbs.filter((v) => v.v1 !== cur.v1))); setV2(''); setV3(''); setRes(null); };

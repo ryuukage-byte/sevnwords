@@ -69,6 +69,7 @@ export function MenuView() {
           <input type="range" min={0.5} max={1.2} step={0.05} value={save.settings.ttsRate} onChange={(e) => set('ttsRate', Number(e.target.value))} aria-label="Kecepatan suara" className="w-[130px]" />
         </Row>
         <Row title="Efek suara" sub="Bunyi benar / salah / hadiah"><Toggle on={save.settings.sfx} onChange={(v) => set('sfx', v)} label="Efek suara" /></Row>
+        <Row title="Getar" sub="Getar halus saat menjawab & naik level"><Toggle on={save.settings.haptics} onChange={(v) => set('haptics', v)} label="Getar" /></Row>
         <button type="button" className="btn btn-ghost btn-sm mt-1" onClick={() => speak('Welcome to sevnwords. Let us learn English together.', save.settings.accent, save.settings.ttsRate)}>Tes suara</button>
       </Panel>
 

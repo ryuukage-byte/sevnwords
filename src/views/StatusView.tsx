@@ -11,7 +11,7 @@ import { routeForItem } from './HomeView';
 const LEVELS: Cefr[] = ['PRE_A1', 'A1', 'A2', 'B1'];
 
 export function StatusView() {
-  const { save, update, toast } = useGame();
+  const { save, update, celebrate } = useGame();
   const { stats } = save;
   const lp = levelProgress(stats.exp);
   const tier = effectiveTier(stats.exp, stats.ascendedTier);
@@ -29,7 +29,7 @@ export function StatusView() {
   const ascend = () => {
     if (!gate || !gs?.pass) return;
     update((s) => ({ ...s, stats: { ...s.stats, ascendedTier: gate.tier } }));
-    toast(`Ascend! Kamu kini Tier ${gate.tier} · ${gate.name}`, 'reward');
+    celebrate({ kind: 'tier', tier: gate.tier, name: gate.name, cefr: gate.cefr });
   };
 
   const hours = Math.floor(stats.studySeconds / 3600);

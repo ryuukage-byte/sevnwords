@@ -25,6 +25,10 @@ describe('noSparkle', () => {
     const bad = FILES.filter((f) => ICON_PATTERN.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
+  it('konfeti hanya kertas persegi/bulat (tanpa bentuk bintang)', () => {
+    const bad = FILES.filter((f) => /shapes\s*:[^\]]*['"]star['"]/.test(readFileSync(f, 'utf8')));
+    expect(bad).toEqual([]);
+  });
   it('tidak ada gradient dekoratif', () => {
     const bad = FILES.filter((f) => /bg-gradient-|linear-gradient|radial-gradient|conic-gradient/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);

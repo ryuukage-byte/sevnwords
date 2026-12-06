@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, Flame, Gauge, Hammer, ListChecks, Mail, Play, RotateCcw, Search, Users, CircleHelp } from 'lucide-react';
 import { Page } from '../components/layout/Shell';
 import { Bar, Chip, Panel } from '../components/ui/common';
+import { CountUp } from '../components/fx/CountUp';
 import { useGame } from '../state/GameContext';
 import { navigate } from '../state/router';
 import { effectiveTier, levelProgress, tierDef } from '../engine/level/level';
@@ -50,7 +51,7 @@ export function HomeView() {
             <Chip gold>Tier {tier}</Chip>
             <Chip color="var(--color-reading)">{cefrChip}</Chip>
           </div>
-          <div className="mono text-gold text-[15px]">{stats.exp.toLocaleString('id-ID')} EXP</div>
+          <div className="mono text-gold text-[15px]"><CountUp value={stats.exp} /> EXP</div>
           <Bar pct={lp.pct} />
           <div className="flex items-center justify-between">
             <span className="mono chip-gold inline-flex items-center gap-[5px] rounded-full px-[10px] py-[5px] text-[10.5px] tracking-[0.06em]" style={{ background: 'var(--color-surface-elevated)', border: '1px solid var(--rule)' }}>

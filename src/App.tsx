@@ -1,38 +1,51 @@
-import { useEffect } from 'react';
+import { Fragment, Suspense, useEffect, type ReactNode } from 'react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { GameProvider, useGame } from './state/GameContext';
 import { navigate, useRoute } from './state/router';
-import { BottomNav, Header, TABS, Toasts, type TabId } from './components/layout/Shell';
+import { BottomNav, Header, Page, TABS, Toasts, type TabId } from './components/layout/Shell';
 import { HomeView } from './views/HomeView';
-import { WorldView } from './views/WorldView';
-import { QuestsView } from './views/QuestsView';
-import { RankView } from './views/RankView';
-import { NotebookView } from './views/NotebookView';
-import { MenuView } from './views/MenuView';
-import { LibraryHome } from './views/library/LibraryHome';
-import { VocabDetail, VocabList } from './views/library/VocabViews';
-import { GrammarDetail, GrammarList } from './views/library/GrammarViews';
-import { WordPartDetail, WordPartList } from './views/library/WordPartViews';
-import { SoundDetail, SoundList } from './views/library/SoundViews';
-import { QuestionBank } from './views/library/QuestionViews';
-import { DojoView } from './views/library/DojoView';
-import { RecallView } from './views/RecallView';
-import { LearnView } from './views/LearnView';
-import { PlacementView } from './views/PlacementView';
-import { StatusView } from './views/StatusView';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { RoutedOverlay } from './components/ui/ViewportPortal';
+import { CeremonyHost } from './components/fx/Ceremony';
+import { RewardFloats } from './components/fx/RewardFloats';
+import { lazyWithRetry } from './utils/lazyWithRetry';
+
+// Home dimuat langsung; modul lain dipecah per chunk dan dimuat saat dibuka (dengan percobaan ulang).
+const WorldView = lazyWithRetry(() => import('./views/WorldView'), 'WorldView');
+const QuestsView = lazyWithRetry(() => import('./views/QuestsView'), 'QuestsView');
+const RankView = lazyWithRetry(() => import('./views/RankView'), 'RankView');
+const NotebookView = lazyWithRetry(() => import('./views/NotebookView'), 'NotebookView');
+const MenuView = lazyWithRetry(() => import('./views/MenuView'), 'MenuView');
+const Library = lazyWithRetry(() => import('./views/library/LibraryRoutes'), 'LibraryRoutes');
+const RecallView = lazyWithRetry(() => import('./views/RecallView'), 'RecallView');
+const LearnView = lazyWithRetry(() => import('./views/LearnView'), 'LearnView');
+const PlacementView = lazyWithRetry(() => import('./views/PlacementView'), 'PlacementView');
+const StatusView = lazyWithRetry(() => import('./views/StatusView'), 'StatusView');
 
 const OVERLAYS = ['recall', 'learn', 'placement', 'status', 'welcome'];
 
-function Library({ parts }: { parts: string[] }) {
-  const [sec, id] = parts;
-  switch (sec) {
-    case 'vocab': return id ? <VocabDetail id={id} /> : <VocabList />;
-    case 'grammar': return id ? <GrammarDetail id={id} /> : <GrammarList />;
-    case 'wordparts': return id ? <WordPartDetail id={id} /> : <WordPartList />;
-    case 'sounds': return id ? <SoundDetail id={id} /> : <SoundList />;
-    case 'questions': return <QuestionBank />;
-    case 'dojo': return <DojoView />;
-    default: return <LibraryHome />;
-  }
+const LABELS: Record<TabId, string> = { home: 'Home', world: 'World', quests: 'Quests', rank: 'Rank', library: 'Perpustakaan', notebook: 'Notebook', menu: 'Menu' };
+
+/** Placeholder ringan selama chunk modul diunduh. */
+function PageLoading() {
+  return (
+    <Page>
+      <div className="flex flex-col items-center gap-3 py-16" role="status" aria-live="polite">
+        <div className="bar w-40"><span className="boot-bar" style={{ width: '33%' }} /></div>
+        <div className="mono text-ink-3 text-[11px]">Membuka halaman…</div>
+      </div>
+    </Page>
+  );
+}
+
+function Overlay({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <RoutedOverlay>
+      <ErrorBoundary label={label}>
+        <Suspense fallback={null}>{children}</Suspense>
+      </ErrorBoundary>
+    </RoutedOverlay>
+  );
 }
 
 function Root() {
@@ -42,6 +55,7 @@ function Root() {
   const isOverlay = OVERLAYS.includes(head ?? '');
   // tab yang tampil di belakang overlay
   const tab: TabId = (TABS.some((t) => t.id === head) ? head : 'home') as TabId;
+  const pageKey = isOverlay ? 'home' : route.join('/') || 'home';
 
   useEffect(() => {
     if (!save.stats.onboarded && head !== 'welcome' && head !== 'placement') navigate('welcome', true);
@@ -49,7 +63,7 @@ function Root() {
 
   useEffect(() => {
     if (!isOverlay) window.scrollTo(0, 0);
-  }, [route.join('/'), isOverlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pageKey, isOverlay]);
 
   let page;
   switch (tab) {
@@ -65,13 +79,21 @@ function Root() {
   return (
     <>
       <Header />
-      {page}
+      <ErrorBoundary label={LABELS[tab]} resetKey={pageKey}>
+        <Suspense fallback={<PageLoading />}>
+          <Fragment key={pageKey}>{page}</Fragment>
+        </Suspense>
+      </ErrorBoundary>
       <BottomNav active={tab} />
-      {head === 'recall' && <RecallView />}
-      {head === 'learn' && <LearnView itemId={rest[0]} />}
-      {head === 'placement' && <PlacementView />}
-      {head === 'welcome' && <PlacementView onboarding />}
-      {head === 'status' && <StatusView />}
+      <AnimatePresence>
+        {head === 'recall' && <Overlay key="recall" label="Recall"><RecallView /></Overlay>}
+        {head === 'learn' && <Overlay key="learn" label="Belajar"><LearnView itemId={rest[0]} /></Overlay>}
+        {head === 'placement' && <Overlay key="placement" label="Tes Level"><PlacementView /></Overlay>}
+        {head === 'welcome' && <Overlay key="welcome" label="Panduan awal"><PlacementView onboarding /></Overlay>}
+        {head === 'status' && <Overlay key="status" label="Kartu Status"><StatusView /></Overlay>}
+      </AnimatePresence>
+      <RewardFloats />
+      <CeremonyHost />
       <Toasts />
     </>
   );
@@ -79,8 +101,10 @@ function Root() {
 
 export function App() {
   return (
-    <GameProvider>
-      <Root />
-    </GameProvider>
+    <MotionConfig reducedMotion="user">
+      <GameProvider>
+        <Root />
+      </GameProvider>
+    </MotionConfig>
   );
 }
